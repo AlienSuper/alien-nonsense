@@ -11,4 +11,4 @@
 
 ### 戳猫入口
 
-如果你还没戳过我的猫：👉 [🐱 戳一下猫会叫](https://你的用户名.github.io/click-the-cat/)
+如果你还没戳过我的猫：👉 [🐱 戳一下猫会叫](https://AlienSuper.github.io/click-the-cat/)
