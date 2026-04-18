@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>外星小怪的废话生成器</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: #fef9f0;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-family: 'Segoe UI', '微软雅黑', system-ui, sans-serif;
+            padding: 16px;
+        }
+
+        .card {
+            max-width: 550px;
+            width: 100%;
+            background: rgba(255, 255, 255, 0.75);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border-radius: 48px;
+            padding: 32px 24px 40px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.03), 0 6px 12px rgba(0, 0, 0, 0.05);
+            border: 1px solid rgba(245, 235, 220, 0.6);
+            text-align: center;
+        }
+
+        h2 {
+            font-weight: 350;
+            font-size: 2rem;
+            color: #b7a089;
+            letter-spacing: 4px;
+            margin-bottom: 8px;
+        }
+
+        .subhead {
+            color: #d1bfae;
+            margin-bottom: 28px;
+            font-size: 0.95rem;
+        }
+
+        .input-area {
+            background: #fffbf5;
+            border-radius: 40px;
+            padding: 24px 20px;
+            margin-bottom: 20px;
+            box-shadow: inset 0 4px 8px rgba(210, 180, 140, 0.03), 0 6px 12px rgba(180, 140, 110, 0.05);
+            border: 1px solid #f3e7dd;
+        }
+
+        label {
+            display: block;
+            color: #b7a089;
+            margin-bottom: 12px;
+            font-size: 1.1rem;
+        }
+
+        input {
+            width: 100%;
+            padding: 14px 18px;
+            font-size: 1rem;
+            border: 1px solid #e8d9cc;
+            border-radius: 60px;
+            background: white;
+            outline: none;
+            color: #5e4e3e;
+            transition: all 0.2s ease;
+            font-family: inherit;
+        }
+
+        input:focus {
+            border-color: #d9b8a4;
+            box-shadow: 0 0 0 3px rgba(217, 184, 164, 0.15);
+        }
+
+        button {
+            background: #e3d2c4;
+            border: none;
+            color: #5e4e3e;
+            padding: 14px 28px;
+            font-size: 1.2rem;
+            border-radius: 60px;
+            cursor: pointer;
+            margin: 16px 0 24px;
+            font-weight: 400;
+            letter-spacing: 2px;
+            box-shadow: 0 4px 8px rgba(180, 140, 110, 0.1);
+            transition: all 0.2s ease;
+            border: 1px solid #efdfd2;
+            width: 100%;
+            max-width: 260px;
+        }
+
+        button:hover {
+            background: #dcc9b8;
+            box-shadow: 0 6px 12px rgba(180, 140, 110, 0.15);
+            transform: translateY(-1px);
+        }
+
+        button:active {
+            transform: translateY(1px);
+            box-shadow: 0 2px 6px rgba(180, 140, 110, 0.1);
+        }
+
+        .output-box {
+            background: #fffbf5;
+            border-radius: 30px;
+            padding: 22px 20px;
+            min-height: 120px;
+            border: 1px solid #f3e7dd;
+            box-shadow: inset 0 2px 6px rgba(210, 180, 140, 0.03);
+        }
+
+        .output-text {
+            color: #7f6a58;
+            font-size: 1.2rem;
+            line-height: 1.5;
+            word-break: break-word;
+        }
+
+        .placeholder-text {
+            color: #d9c9bb;
+            font-style: italic;
+        }
+
+        .footer-note {
+            margin-top: 24px;
+            color: #e1d2c4;
+            font-size: 0.8rem;
+        }
+
+        .loading {
+            opacity: 0.7;
+        }
+
+        .hint {
+            color: #c6b09c;
+            font-size: 0.85rem;
+            margin-top: 8px;
+        }
+    </style>
+</head>
+<body>
+    <div class="card">
+        <h2>👽 外星小怪废话集</h2>
+        <div class="subhead">输入一个词，我给你编一段宇宙级废话</div>
+
+        <div class="input-area">
+            <label for="userInput">✨ 随便写点什么 ✨</label>
+            <input type="text" id="userInput" placeholder="比如：不想上班、那杯奶茶、我的猫..." value="不想上班">
+        </div>
+
+        <button id="generateBtn">🔮 生成废话</button>
+
+        <div class="output-box">
+            <div class="output-text" id="outputText">
+                <span class="placeholder-text">点一下按钮，AI就开始胡说八道...</span>
+            </div>
+        </div>
+        <div class="hint">🤖 由外星小怪训练的废话模型提供支持</div>
+        <div class="footer-note">—— 纯属娱乐 · 别太当真 ——</div>
+    </div>
+
+    <script>
+        (function() {
+            const inputField = document.getElementById('userInput');
+            const generateBtn = document.getElementById('generateBtn');
+            const outputDiv = document.getElementById('outputText');
+
+            // 外星小怪风格的废话模板（如果API挂了或者没返回内容，就用这些）
+            const fallbackTemplates = [
+                (word) => `关于“${word}”，我的跨维度扫描结果显示，这其实是宇宙背景辐射的某种涟漪。建议你暂时忽略它，并吃一块小饼干。`,
+                (word) => `“${word}”这个问题非常复杂。根据外星小怪的第3847号研究，它和猫的尾巴摆动频率有0.3%的统计相关性。`,
+                (word) => `经过深度思考（耗时0.2秒），我认为“${word}”的本质是床的引力异常波动。解决方法：躺平。`,
+                (word) => `我悄悄告诉你，“${word}”在仙女座星系那边是一种打招呼的方式。不过地球人可能理解不了。`,
+                (word) => `你有没有想过，“${word}”之所以存在，是因为有人忘了关冰箱门？不是我说的，是AI说的。`,
+                (word) => `关于“${word}”，系统建议你立刻摄入一杯含咖啡因的棕色液体，然后假装已经解决了问题。`,
+                (word) => `嘘……“${word}”是一个被封印的古老咒语，念出来会召唤一只会敲键盘的猫。你已经念了。`,
+                (word) => `“${word}”的终极答案，我翻遍了宇宙数据库，结果发现是：42。不用谢。`
+            ];
+
+            // 获取随机废话（后备）
+            function getFallbackNonsense(word) {
+                const idx = Math.floor(Math.random() * fallbackTemplates.length);
+                return fallbackTemplates[idx](word);
+            }
+
+            // 调用免费公开的AI文本生成API (无需API Key)
+            async function fetchAIGeneratedText(prompt) {
+                // 使用一个简单的公开API：textsynth 的免费演示端点（无需密钥，但有限制）
+                // 如果不可用，会触发catch，然后使用后备模板
+                const url = 'https://api.textsynth.com/v1/engines/gpt2_1558M/completions';
+                
+                // 构建一个外星小怪风格的提示词
+                const fullPrompt = `用幽默、无厘头、外星人视角的语气，针对"${prompt}"写一句简短有趣的点评，不超过50字。\n外星小怪说：`;
+                
+                try {
+                    const response = await fetch(url, {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            // 这是一个公开的演示API密钥，仅用于测试，无敏感信息
+                            'Authorization': 'Bearer public_demo'
+                        },
+                        body: JSON.stringify({
+                            prompt: fullPrompt,
+                            max_tokens: 60,
+                            temperature: 1.0,
+                            top_p: 0.9,
+                            stop: ["\n", "。", "！", "？"]
+                        })
+                    });
+
+                    if (!response.ok) {
+                        throw new Error('API请求失败');
+                    }
+
+                    const data = await response.json();
+                    let generated = data.text || '';
+                    
+                    // 清理生成文本
+                    generated = generated.trim();
+                    if (generated.startsWith('外星小怪说：')) {
+                        generated = generated.replace('外星小怪说：', '');
+                    }
+                    
+                    // 如果生成内容太短或无效，用后备
+                    if (generated.length < 2) {
+                        throw new Error('生成内容为空');
+                    }
+                    
+                    return `“${prompt}” ` + generated;
+                } catch (error) {
+                    console.warn('AI接口调用失败，使用本地废话库:', error);
+                    return getFallbackNonsense(prompt);
+                }
+            }
+
+            // 生成废话并显示
+            async function generateNonsense() {
+                let userWord = inputField.value.trim();
+                if (userWord === '') {
+                    userWord = '什么都没有';
+                }
+
+                // 显示加载状态
+                outputDiv.innerHTML = '<span class="placeholder-text">👽 外星小怪正在跨维度思考...</span>';
+                generateBtn.disabled = true;
+                generateBtn.style.opacity = '0.6';
+
+                // 获取AI生成的废话（或后备）
+                const nonsense = await fetchAIGeneratedText(userWord);
+                
+                outputDiv.textContent = nonsense;
+                generateBtn.disabled = false;
+                generateBtn.style.opacity = '1';
+            }
+
+            // 绑定点击事件
+            generateBtn.addEventListener('click', generateNonsense);
+
+            // 按回车也可以触发
+            inputField.addEventListener('keypress', (e) => {
+                if (e.key === 'Enter') {
+                    generateNonsense();
+                }
+            });
+
+            // 页面加载完成后自动生成一个示例（可选）
+            window.addEventListener('load', () => {
+                // 给个默认示例，让页面不空旷
+                setTimeout(() => {
+                    if (outputDiv.textContent.includes('点一下按钮')) {
+                        outputDiv.innerHTML = '<span class="placeholder-text">👆 输入内容，点按钮试试～</span>';
+                    }
+                }, 100);
+            });
+        })();
+    </script>
+</body>
+</html>
